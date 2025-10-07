@@ -1,0 +1,1158 @@
+html, body {
+    height: 100%;
+    padding: 0;
+    margin: 0;
+    --main-background: rgb(255, 227, 227);
+    --border-color: black;
+    --resource-table-border: #743e24;
+    --resource-table-background: #d88257;
+    --deck-card-color: rgb(255, 226, 208);
+    background: var(--main-background);
+    overflow-y: hidden;
+}
+body {
+    font-size: 1.3em;
+    font-family: sans-serif;
+}
+button {
+    font-family: inherit;
+    font-size: 1em;
+    border: solid 1px black;
+}
+div {
+    box-sizing: border-box;
+}
+.player-1 { --player-color: rgb(255, 67, 67); }
+.player-2 { --player-color: rgb(120, 255, 136); }
+.player-3 { --player-color: rgb(108, 154, 255); }
+.player-4 { --player-color: rgb(255, 255, 255); }
+.player-5 { --player-color: rgb(243, 246, 102); }
+.helper-gov { --player-color: #87409f; }
+.helper-smu { --player-color: #594640; }
+.player-neutral { --player-color: rgb(181, 181, 181); }
+.resource-0 { --resource-color: rgb(121, 148, 222); }
+.resource-1 { --resource-color: rgb(224, 81, 81); }
+.resource-2 { --resource-color: rgb(85, 228, 123); }
+.resource-3 { --resource-color: rgb(255, 245, 111); }
+.mosque-0 { --resource-color: rgb(0, 68, 255); }
+.mosque-1 { --resource-color: rgb(231, 20, 20); }
+.seethrough {
+    opacity: 0;
+}
+.hidden {
+    visibility: hidden;
+}
+
+#game-frame {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100vh;
+    max-height: 900px;
+    align-items: center;
+    min-width: 100vw;
+    container: game-frame / size;
+}
+.game-row, .subrow {
+    display: flex;
+    justify-content: space-around;
+}
+.game-row:not(.has-subrows), .subrow {
+    flex-direction: row;
+}
+.game-row.has-subrows {
+    flex-direction: column;
+}
+.main-row {
+    flex-direction: row;
+    flex-grow: 1;
+    width: 100%;
+    min-height: 440px;
+}
+
+/*********
+ * TABLE *
+ *********/
+.all-tiles {
+    display: grid;
+    position: relative;
+    grid-template-columns: 25fr 25fr 25fr 25fr;
+    grid-template-rows: 25fr 25fr 25fr 25fr;
+    height: 100%;
+    aspect-ratio: 11/8;
+
+    --tile-border: 2px;
+    /* border: solid var(--border-color) var(--tile-border); */
+    grid-gap: var(--tile-border);
+}
+.tile-selecting.table-tile, .tile-pointer {
+    cursor: pointer;
+}
+
+.tile-selecting::after {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    content: "";
+    border: 0px white solid;
+    animation: pulsate 2s linear 0s infinite alternate forwards;
+    --max-thickness: 7px;
+    pointer-events: none;
+}
+.tile-selecting.table-tile::after {
+    border-radius: 13px / 8px;
+}
+.tile-selecting.deck-card:not(.deck-card-back)::after {
+    inset: 2px;
+    border-radius: 8% / 5.474%
+}
+.tile-selecting.mosque-card::after {
+    inset: 4px;
+    --max-thickness: 7px;
+}
+.tile-selecting.blue::after {
+    border-color: rgba(100, 100, 255, 0.5);
+}
+.tile-selecting.red::after {
+    border-color: rgba(255, 127, 48, 0.5);
+}
+@keyframes pulsate {
+    0% {border-width: 0;}
+    100% {border-width: var(--max-thickness);}
+}
+
+/* tile specific */
+.table-tile {
+    background: rgb(254, 231, 213);
+    background: linear-gradient(120deg,rgb(254, 231, 213) 0%, rgb(220, 177, 138) 100%);
+    border-radius: 13px / 8px;
+    border: 1px solid black;
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 3%;
+}
+.table-tile > :nth-child(n+2) {
+    align-self: center;
+}
+.table-tile .spacer {
+    flex-grow: 1;
+}
+.tile-warehouse_1, .tile-warehouse_2, .tile-warehouse_3 {
+    .fallback-title {
+        font-size: 0.93em;
+    }
+}
+.table-tile .card-deck-box {
+    display: flex;
+    justify-content: space-between;
+
+    position: absolute;
+    height: 65%;
+    bottom: 17%;
+    aspect-ratio: 81 / 57;
+
+    .deck-pile {
+        height: 100%;
+        aspect-ratio: 39 / 57;
+        position: relative;
+        .deck-card {
+            position: absolute;
+            z-index: calc(var(--card-i) * 2);
+            left: calc(0.5% * var(--card-i));
+            top: calc(-0.1% * var(--card-i));
+            height: 100%;
+        }
+        .deck-card:nth-last-child(n + 2):hover .tooltip {
+            visibility: hidden;
+        }
+    }
+}
+.corner-frame {
+    aspect-ratio: 4 / 3;
+    border: rgb(54, 39, 33) 1px solid;
+    border-radius: 0 13px 0 0 / 0 8px 0 0;
+    background: #a4000059;
+}
+.tile-post .corner-logo span {
+}
+.table-tile .corner-logo, .table-tile .corner-diamonds {
+    position: absolute;
+    top: 1.4%;
+    right: 1%;
+    font-size: 0.9em;
+    width: 18%;
+    max-width: 18%;
+    text-align: center;
+}
+.corner-logo {
+    span {
+        font-size: 0.9em;
+        text-wrap: nowrap;
+        vertical-align: middle;
+    }
+    span > div {
+        display: inline-block;
+        width: 50%;
+        vertical-align: middle;
+        margin-right: -5%;
+    }
+    span > img {
+        display: inline-block;
+        width: 55%;
+        vertical-align: middle;
+    }
+}
+.corner-diamonds {
+}
+.corner-diamonds div.diamond {
+    position: absolute;
+    top: 0;
+    --diamond-i: 0;
+    right: calc(var(--diamond-i) * 0.5%);
+    z-index: calc(5 + var(--diamond-i) * 1);
+}
+.corner-diamonds div.diamond:nth-of-type(odd) {
+    position: absolute;
+    top: -3%;
+}
+.corner-diamonds div.diamond:nth-of-type(even) {
+    position: absolute;
+    top: 20%;
+}
+.corner-diamonds div.diamond {
+    right: calc(var(--diamond-i) * 25% - 5%);
+}
+.action-hint {
+    align-self: self-end;
+    font-size: 0.8em;
+}
+.tile-palace .action-hint, .tile-dealer .action-hint {
+    position: absolute;
+    bottom: 22%;
+}
+.post-box .resource-slot, .market-box .resource-slot {
+    aspect-ratio: 1;
+    text-align: center;
+    background: var(--resource-color);
+}
+/* post */
+.post-box {
+    align-self: self-end;
+    font-size: 0.8em;
+    width: 50%;
+    aspect-ratio: 2;
+    border-spacing: 0;
+}
+.post-box .resource-slot {
+    width: 25%;
+}
+.post-crate {
+    position: absolute;
+    right: calc(63% - var(--box-id) * 11.6%);
+    bottom: calc(22% - var(--box-height) * 16.5%);
+    background-color: #d88257;
+    width: 9%;
+    aspect-ratio: 1;
+    z-index: 100;
+    border: solid black 1px;
+    transition: bottom linear 300ms;
+    border-radius: 3px;
+    pointer-events: none;
+}
+/* inline coin */
+.post-box .coin, .inline-coin, .track-item .coin {
+    border: 1px solid black;
+    aspect-ratio: 1;
+    border-radius: 100%;
+    background: #d26130;
+    text-align: center;
+    text-shadow: 0 0 2px #8a5a45;
+    font-family: "Times New Roman";
+}
+/* inline any */
+.inline-any {
+    aspect-ratio: 1;
+    div {
+        display: grid;
+        height: 100%;
+        grid-template: 1fr 1fr / 1fr 1fr;
+        div {background: var(--resource-color);}
+    }
+}
+/* market */
+.tile-market_small, .tile-market_large {
+    flex-wrap: wrap;
+    flex-direction: row;
+    justify-content: right;
+    .spacer {display: none;}
+    .fallback-title {width: 100%;}
+    .action-hint {
+        margin-left: auto;
+        margin-right: 1%;
+        text-align: center;
+    }
+    .market-box {
+        margin-right: auto;
+    }
+}
+.tile-market_large .market-box {
+    background: #5b667b;
+    border-color: #5b667b;
+}
+.tile-market_small > :nth-child(n+2), .tile-market_large > :nth-child(n+2) {
+    align-self: flex-end;
+}
+.market-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    grid-template-rows: 1fr 1fr 1fr;
+
+    background: #b38ea0;
+    border: 3px solid #b38ea0;
+    box-sizing: content-box;
+
+    align-self: self-end;
+    font-size: 0.8em;
+    width: 25%;
+    grid-gap: 5%;
+    aspect-ratio: 2 / 3;
+    transform: scaleX(1);
+    transition: transform linear 250ms;
+}
+.market-box.flip {
+    transform: scaleX(0);
+}
+.market-box .resource-slot {
+    grid-column: span 2;
+}
+.market-box .resource-slot:nth-of-type(1) {
+    grid-column: 2 / 4;
+}
+
+.tile-black_market .action-hint {
+    line-height: 1.15;
+    margin-bottom: 1%;
+}
+
+.tile-diamond-track {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    width: 100%;
+}
+.tile-diamond-track > div {
+    flex: 1 1 0;
+}
+.tile-diamond-track .resource-slot {
+    aspect-ratio: 1;
+    background: var(--resource-color);
+    text-align: center;
+    font-size: 0.8em;
+}
+.tile-diamond-track .resource-slot {
+    position: relative;
+    aspect-ratio: 1;
+    background: var(--resource-color);
+    text-align: center;
+}
+.tile-diamond-track .coin {
+    font-size: 0.9em;
+    padding-top: 1.5px;
+}
+.tile-diamond-track .blank {
+    background: var(--resource-table-border);
+    overflow: hidden;
+    background: var(--resource-table-border);
+}
+.tile-diamond-track .blank::before {
+    content: " ";
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: hidden;
+    rotate: 45deg;
+    background: rgb(70, 105, 202);
+}
+.vertical-track {
+    display: flex;
+    flex-direction: column;
+}
+.tile-diamond-track .has-diamond::after {
+    position: absolute;
+    content: "\1F48E";
+    z-index: 4;
+    left: 0;
+    top: 0;
+    width: 100%;
+    text-align: center;
+}
+.vertical-track:nth-last-child(1) {
+    flex-direction: column-reverse;
+}
+/* Dice */
+.dice {
+    transition: opacity linear 1000ms;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: 1fr 1fr 1fr;
+    position: absolute;
+    width: 4%;
+    aspect-ratio: 1;
+    border-radius: 10%;
+    background: beige;
+    z-index: 200;
+    border: solid 1px black;
+    pointer-events: none;
+}
+@keyframes dice-roll {
+    0% {
+        left: var(--start-x);
+        top: var(--start-y);
+        transform: rotate(var(--start-rot))
+    }
+    100% {
+        left: var(--end-x);
+        top: var(--end-y);
+        transform: rotate(var(--end-rot));
+    }
+}
+.dice.rolled {
+    animation: dice-roll 0.35s ease-out 0s 1 forwards;
+}
+.dice:not(.rolled) {
+    left: var(--end-x);
+    top: var(--end-y);
+    transform: rotate(var(--end-rot));
+}
+.dice .dice-pip {
+    position: relative;
+}
+.dice .dice-pip.filled::before {
+    content: "";
+    position: absolute;
+    margin: 15%;
+    width: 70%;
+    height: 70%;
+    border-radius: 100%;
+    background: black;
+}
+/* Stack */
+.all-tiles {
+    container: all-tiles / size;
+}
+@container all-tiles (height <= 460px) {
+    .table-tile { font-size: 0.7em; }
+    .stack { font-size: 0.7em; }
+    .mosque-box .mosque-card { font-size: 13px; }
+    .post-box { font-size: 0.7em; }
+}
+@container all-tiles (460px < height <= 490px) {
+    .table-tile { font-size: 0.75em; }
+    .stack { font-size: 0.7em; }
+    .post-box { font-size: 0.7em; }
+    .mosque-box .mosque-card { font-size: 14px; }
+}
+@container all-tiles (490px < height <= 560px) {
+    .table-tile { font-size: 0.85em; }
+    .stack { font-size: 0.8em; }
+    .post-box { font-size: 0.7em; }
+    .mosque-box .mosque-card { font-size: 15.5px; }
+}
+@container all-tiles (550px < height <= 600px) {
+    .table-tile { font-size: 0.9em; }
+    .post-box { font-size: 0.75em; }
+}
+@container all-tiles (570px < height <= 630px) {
+    .stack { font-size: 0.9em; }
+    .mosque-box .mosque-card { font-size: 18px; }
+}
+@container all-tiles (630px < height) {
+    .mosque-box .mosque-card { font-size: 20px; }
+}
+.stack {
+    position: absolute;
+    width: 4%;
+    pointer-events: none;
+    aspect-ratio: 1;
+}
+.stack.animate-position {
+    transition: left linear 1s, top linear 1s;
+}
+.stack .cylinder, .stack .tall-top, .stack .tall-bottom {
+    position: absolute;
+    aspect-ratio: 1;
+
+    background: var(--player-color);
+    border-radius: 50%;
+    border: solid black 2px;
+    text-align: center;
+}
+.stack .cylinder {
+    top: calc(-7px * var(--stack-level));
+    width: calc(90% + 3px);
+    transform: scaleY(0.65);
+    z-index: calc(20 + var(--stack-level) * 2);
+}
+.stack .tall-bottom, .stack .tall-body, .stack .tall-top {
+    width: calc(76% + 3px);
+    margin-left: 6%;
+}
+.stack .tall-top {
+    z-index: 18;
+    top: -21%;
+    transform: scaleY(0.65);
+    font-size: 0.8em;
+    overflow: hidden;
+    .inline-any {
+        margin-top: 20%;
+        display: inline-block;
+        width: 58%;
+        vertical-align: top;
+        margin-left: auto;
+    }
+}
+.stack .tall-body {
+    z-index: 16;
+    top: 22%;
+
+    position: absolute;
+    height: 33%;
+    transform: scaleY(1);
+    background: var(--player-color);
+    border: solid black 2px;
+    border-top: none;
+    border-bottom: none;
+}
+.stack .tall-bottom {
+    z-index: 14;
+    top: 15%;
+    transform: scaleY(0.65);
+}
+.stack .cylinder::before {
+    display: block;
+    content: "";
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+
+    background: rgba(0, 0, 0, calc((var(--stack-height) - var(--stack-level) - 1) / 8));
+    border-radius: 50%;
+    z-index: calc(21 + var(--stack-level) * 2);
+    text-align: center;
+}
+
+/****************
+ * MOSQUE CARDS *
+ ****************/
+.tile-mosque_small, .tile-mosque_large {
+    z-index: 5;
+}
+.mosque-box {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+.mosque-card {
+    aspect-ratio: 1;
+    position: relative;
+    background: #bf819b;
+    font-size: 15px;
+    transform: scaleX(1);
+    transition: transform linear 250ms;
+}
+.mosque-card.flip {
+    position: absolute;
+    transform: scaleX(0);
+    left: calc(12% + var(--box-id) * 38%);
+    z-index: 10;
+}
+.mosque-box .mosque-card {
+    width: 42%;
+}
+.mosque-content {
+    border: solid 2px var(--resource-color);
+    margin: 3%;
+    width: calc(94%);
+    height: calc(94%);
+    padding-bottom: 13%;
+    display: flex;
+    flex-wrap: wrap;
+    flex-direction: row;
+    align-content: center;
+    align-items: flex-end;
+    justify-content: center;
+    .inline-any {
+        display: inline-block;
+        width: 28%;
+        vertical-align: top;
+        margin: 2px;
+    }
+    .stack {
+        position: relative;
+        width: 30%;
+        height: 32%;
+        font-size: 0.75em;
+        margin: 0 3% 0 3%;
+    }
+    .inline-coin {
+        display: inline-block;
+        width: 32%;
+    }
+}
+.mosque-3 .text, .mosque-2 .text {
+    width: 100%;
+    text-align: center;
+}
+.mosque-3 .text {
+    margin-bottom: 5%;
+}
+.mosque-price {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    translate: -50%;
+    font-size: 0.62em;
+    width: 100%;
+    text-align: center;
+    .resource-slot {
+        aspect-ratio: 1;
+        text-align: center;
+        background: var(--resource-color);
+        width: 22%;
+        display: inline-block;
+        margin: 0 2% 0 2%;
+    }
+}
+.mosque-card .tooltip, .deck-card .tooltip {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    background: rgba(111, 111, 111, 0.776);
+    color: white;
+    padding: 2px;
+    text-align: center;
+    opacity: 0;
+    transition: opacity 200ms;
+    white-space: nowrap;
+    font-size: 1em;
+    z-index: 300;
+    visibility: hidden;
+    pointer-events: none;
+}
+.mosque-card:hover {
+    z-index: 101;
+}
+.mosque-card:hover .tooltip, .deck-card:hover .tooltip {
+    transition-property: opacity visibility;
+    transition-delay: 1s;
+    visibility: initial;
+    opacity: 1;
+}
+.deck-card {
+    max-width: 100%;
+    aspect-ratio: 39 / 57;
+    .money5, .card-content>.inline-any {
+        width: 75%;
+        margin-left: 12.5%;
+        margin-top: 34%;
+    }
+    .card-content {
+        width: 100%;
+        height: 100%;
+        .card-back {
+            width: 100%;
+            height: 100%;
+        }
+    }
+}
+.deck-card.flip {
+    z-index: 10;
+    animation: deck-card-flip 150ms linear 0s 1 forwards;
+}
+.deck-card.unflip {
+    animation: deck-card-flip 150ms linear 0s 1 forwards reverse;
+}
+@keyframes deck-card-flip {
+    0%   { transform: scaleX(1); }
+    100% { transform: scaleX(0); }
+}
+@keyframes deck-card-draw {
+    0% {
+        left: var(--start-x);
+        top: var(--start-y);
+        height: var(--start-height);
+    }
+    100% {
+        left: var(--end-x);
+        top: var(--end-y);
+        height: var(--end-height);
+    }
+}
+.deck-card:not(.deck-card-back):hover {
+    z-index: 101;
+}
+.deck-card-dealer, .deck-card-palace, .deck-card-post {
+    .card-content {
+        text-align: center;
+        .text {
+            margin-top: 16%;
+            margin-bottom: 8%;
+        }
+        .corner-frame {
+            width: 72%;
+            text-align: center;
+            margin-left: auto;
+            margin-right: auto;
+        }
+    }
+}
+.deck-card-post {
+    .corner-logo span > img {
+        margin-right: 0;
+    }
+}
+.deck-card-member, .deck-card-ass {
+    .card-content {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        .text:nth-child(1) span {
+            font-size: 0.85em;
+        }
+        .text {
+            text-align: center;
+            font-size: 0.9em;
+            .stack {
+                display: inline-block;
+                vertical-align: bottom;
+                position: relative;
+                width: 33%;
+                height: 100%;
+                font-size: 0.75em;
+                margin: 0 3px 0 0;
+            }
+            .inline-coin {
+                width: 32%;
+                display: inline-block;
+                font-size: 0.8em;
+            }
+        }
+    }
+}
+.deck-card-ass {
+    .card-content { .text {
+        font-size: 0.7em;
+        .stack {
+            width: 29%;
+            margin: 0 2px 0 1px;
+        }
+    }}
+}
+.deck-card-move0, .deck-card-move34 {
+    .card-content {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        .text {
+            display: flex;
+            justify-content: center;
+            margin-top: -10%;
+            padding-left: 5%;
+            .text-column {text-align: center;}
+            .stack {
+                display: inline-block;
+                vertical-align: bottom;
+                position: relative;
+                width: 42%;
+                font-size: 0.75em;
+                margin: 0 3px 0 0;
+                top: 45%;
+            }
+            .arrow {margin-bottom: -30%;}
+        }
+    }
+}
+.deck-card-move34 .number {
+    font-size: 0.8em;
+}
+.deck-card-market {
+    .card-content {
+        display: flex;
+        justify-content: center;
+        .market-box {
+            width: 70%;
+            align-self: center;
+        }
+    }
+}
+.deck-card:not(.deck-card-back) {
+    padding: 2px;
+    .card-content {
+        border-radius: 8% / 5.474%;
+        background: var(--deck-card-color);
+        border: solid 1px rgb(80, 68, 89);
+    }
+}
+
+/**********
+ * PLAYER *
+ *********/
+.below-row .player {
+    flex-direction: column-reverse;
+    border-top: solid var(--border-color) 1px;
+    border-right: solid var(--border-color) 1px;
+}
+.below-row .player:nth-child(1) {
+    border-left: solid var(--border-color) 1px;
+}
+.player {
+    display: flex;
+    flex-wrap: nowrap;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+}
+@container game-frame (height <= 690px) {
+    .player-board {
+        --slot-size: 29px;
+        --diamond-border: 3px;
+        font-size: 0.8em;
+
+        .mosque-frame .mosque-card {
+            font-size: 13px;
+            .tooltip { font-size: 15px; }
+        }
+    }
+}
+@container game-frame (690px < height <= 750px) {
+    .player-board {
+        --slot-size: 32px;
+        font-size: 0.89em;
+
+        .mosque-frame .mosque-card {
+            font-size: 14px;
+            .tooltip { font-size: 15px; }
+        }
+    }
+}
+@container game-frame (750px < height) {
+    .player-board {
+        --slot-size: 36px;
+    }
+}
+.player-board {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    --diamond-border: 4px;
+}
+.below-row .player-board {
+    flex-direction: row;
+}
+.resource-table {
+    border-spacing: 0;
+    background: var(--resource-table-background);
+    border: solid var(--resource-table-border) 2px;
+    border-radius: 13px / 8px;
+}
+.resource-table td {
+    height: calc(var(--slot-size) - 2px);
+    width: calc(var(--slot-size) - 2px);
+    padding: 0;
+}
+.resource-table .resource-count {
+    font-weight: bold;
+    width: calc(var(--slot-size) - 3px);
+    padding-left: 10px;
+}
+.resource-table .resource-slot {
+    text-align: center;
+    border: solid var(--resource-table-background);
+    border-width: 1px 2px 1px 0;
+}
+.resource-table .resource-slot.valid {
+    background: var(--resource-color);
+    font-size: 0.9em;
+}
+.resource-table .resource-slot.valid.selecting, .resource-table .resource-count.selecting {
+    outline: solid white 3px;
+    outline-offset: -3px;
+}
+.resource-stone {
+    position: absolute;
+    background-color: var(--player-color);
+    width: calc(var(--slot-size) * 0.667);
+    height: calc(var(--slot-size) * 0.667);
+    left: calc(12px + var(--stone-left) * var(--slot-size));
+    top: calc(6px + var(--stone-top) * var(--slot-size));
+    z-index: 100;
+    border: solid black 1px;
+    border-radius: 3px;
+    transition: left linear 500ms;
+    pointer-events: none;
+}
+.resource-stone.ghost {
+    z-index: 110;
+    opacity: 0.55;
+    background-color: rgb(101, 255, 255);
+    --tingle-color: rgb(101, 139, 255);
+    --tingle-opacity: 0.7;
+    animation: ghost-tingle 1.5s ease-in-out 0s infinite;
+}
+@keyframes ghost-tingle {
+    0% {
+    }
+    50% {
+        opacity: var(--tingle-opacity);
+        background-color: var(--tingle-color);
+    }
+    100% {
+    }
+}
+.resource-table .resource-slot.invalid {
+    background: var(--main-background);
+    border-color: var(--main-background);
+}
+.player-board-column {
+    width: calc(var(--slot-size) * 6 + 52px);
+    display: flex;
+    flex-direction: column;
+    .row {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: row;
+        width: 100%;
+        align-items: flex-start;
+    }
+}
+.player.you .player-board-column:nth-last-child(1) {
+    width: calc(var(--slot-size) * 6 + 120px);
+}
+.player:not(.you) .player-board-column:nth-last-child(1) {
+    width: calc(var(--slot-size) * 6 + 20px);
+}
+.diamond-track {
+    display: flex;
+    position: relative;
+    margin-right: auto;
+    background: var(--resource-table-background);
+    border: var(--diamond-border) solid transparent;
+    gap: var(--diamond-border);
+    .diamond-slot {
+        width: calc(var(--slot-size) - 2 * var(--diamond-border));
+        aspect-ratio: 1;
+        overflow: hidden;
+        background: var(--resource-table-border);
+    }
+    .diamond-slot::before {
+        content: " ";
+        width: 100%;
+        height: 100%;
+        display: block;
+        overflow: hidden;
+        rotate: 45deg;
+        background: var(--resource-table-background);
+    }
+    .diamond-slot.active::before {
+        background: rgb(70, 105, 202);
+    }
+    .diamond-container {
+        display: flex;
+        gap: 4px;
+        position: absolute;
+        left: 0;
+        top: 0;
+        .diamond {
+            max-width: calc(var(--slot-size) - 8px);
+            width: calc(var(--slot-size) - 8px);
+        }
+    }
+}
+.player:not(.you) {
+    .money-frame {
+        width: 26%;
+    }
+    .mosque-frame {
+        width: 46%;
+    }
+    .card-frame {
+        width: 28%;
+        aspect-ratio: 39 / 57;
+    }
+}
+.player.you {
+    .money-frame {
+        width: 18%;
+    }
+    .mosque-frame {
+        width: 32%;
+    }
+    .card-frame {
+        width: 50%;
+        aspect-ratio: 1.75 / 1;
+    }
+    .card-frame:has(.deck-card:nth-child(3):not(.moving)) {
+        .deck-card:nth-child(n + 2):not(.moving) {
+            margin-left: -8.5%;
+        }
+    }
+    .card-frame:has(.deck-card:nth-child(4):not(.moving)) {
+        .deck-card:nth-child(n + 2):not(.moving) {
+            margin-left: -19%;
+        }
+    }
+    .card-frame:has(.deck-card:nth-child(5):not(.moving)) {
+        .deck-card:nth-child(n + 2):not(.moving) {
+            margin-left: -21%;
+        }
+    }
+    .card-frame:has(.deck-card:nth-child(6):not(.moving)) {
+        .deck-card:nth-child(n + 2):not(.moving) {
+            margin-left: -23%;
+        }
+    }
+}
+.mosque-frame {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    .mosque-card {
+        width: 63%;
+        max-width: 63%;
+    }
+    .mosque-card:nth-child(even) {
+        margin-left: -26%;
+    }
+    .mosque-card:nth-child(n + 3) {
+        margin-top: -18%;
+        aspect-ratio: 1.1;
+        .mosque-content {
+            padding-bottom: 0;
+            border-bottom: none;
+            border-bottom: none;
+        }
+        .mosque-price {
+            height: 15%;
+            overflow: hidden;
+        }
+    }
+}
+.card-frame {
+    display: flex;
+    position: relative;
+    .deck-card {
+        position: relative;
+        height: 100%;
+    }
+    .deck-card.moving {
+        position: absolute;
+        z-index: 400;
+    }
+    .deck-card.moving:not(.flip):not(.unflip) {
+        animation: deck-card-draw 1s ease-out 0s 1 forwards;
+    }
+    .deck-card.moving.flip {
+        left: var(--end-x);
+        top: var(--end-y);
+    }
+    .deck-card.moving.unflip {
+        left: var(--start-x);
+        top: var(--start-y);
+    }
+    .card-counter {
+        position: absolute;
+        top: 33%;
+        text-align: center;
+        margin-left: auto;
+        margin-right: auto;
+        left: 0;
+        right: 0;
+        width: min-content;
+        padding: 0 5px;
+        background: var(--deck-card-color);
+        border: solid black 1px;
+        border-radius: 2px;
+    }
+}
+.hand {
+    height: 180px;
+    white-space: nowrap;
+}
+.hand-play {
+    display: flex;
+    flex-direction: row;
+    min-height: 1.55em;
+}
+.hand-turn-info {
+    min-width: 220px;
+    text-align: center;
+    align-self: center;
+}
+.hand-turn-info.your-turn {
+    font-weight: bold;
+}
+.hand-prompt {
+    margin: 0 2px;
+    align-self: center;
+    .inline-resource {
+        background: var(--resource-color);
+        text-align: center;
+    }
+    .inline-resource, .inline-any {
+        display: inline-block;
+        width: 1.35em;
+        font-size: 0.75em;
+        aspect-ratio: 1;
+        vertical-align: top;
+        margin-top: 2px;
+    }
+}
+.hand-button {
+    margin: 2px;
+    border-radius: 5px;
+    .inline-emoji {
+        font-size: 0.8em;
+    }
+}
+
+/* CARDS */
+/* .card {
+    aspect-ratio: 390 / 570;
+    height: 300px;
+    margin: -6px;
+    display: inline-block;
+    position: relative;
+}
+.card.back {
+    background-image: url(card_back.svg);
+    background-size: auto 100%;
+}
+.card.standard {
+    background-image: url(playing_cards.svg);
+    background-size: auto 400%;
+} */
+/* Hand cards */
+/* .player .card {
+    margin-right: -66px;
+    transition: top ease-out 50ms;
+    top: 0px;
+}
+.player.you .card:not(.chosen):hover {
+    top: -15px;
+}
+.player.you .card.chosen {
+    top: -40px;
+}
+.player .card:last-child {
+    margin-right: -6px;
+} */
